@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "focus-marketplace",
+  "description": "Focus harness for Claude Code: keeps the goal visible, parks tangents, nudges breaks",
+  "owner": {
+    "name": "Elwyn Van der Borght",
+    "url": "https://github.com/ElwynVdb"
+  },
+  "plugins": [
+    {
+      "name": "focus",
+      "description": "Keeps the goal visible, parks tangents, nudges breaks and leaves every session with a restart point",
+      "version": "1.0.0",
+      "source": "./plugins/focus",
+      "category": "productivity"
+    }
+  ]
+}

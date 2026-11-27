@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus Harness</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, a day-loop strip up top, then each part of the harness as its own band */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --fg: #1c2430;
+  --muted: #5b6676;
+  --line: #d9dfe8;
+  --accent: #2f5fd0;
+  --accent-soft: #e4ebfb;
+  --nudge: #b86e00;
+  --nudge-soft: #fbefdc;
+  --ok: #1f7a4d;
+  --ok-soft: #dff2e7;
+  --code-bg: #eef1f6;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #19202a; --fg: #e3e8ef; --muted: #98a3b3; --line: #2b3441;
+    --accent: #7ea2ff; --accent-soft: #1f2b45; --nudge: #f0a63a; --nudge-soft: #3a2a12;
+    --ok: #5fcf95; --ok-soft: #15342a; --code-bg: #0d1117; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #19202a; --fg: #e3e8ef; --muted: #98a3b3; --line: #2b3441;
+  --accent: #7ea2ff; --accent-soft: #1f2b45; --nudge: #f0a63a; --nudge-soft: #3a2a12;
+  --ok: #5fcf95; --ok-soft: #15342a; --code-bg: #0d1117; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 3.5rem; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 1.1rem; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+.lede { font-size: 1.15rem; color: var(--muted); }
+
+/* hero */
+.hero { display: flex; flex-direction: column; gap: 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { font-family: var(--mono); font-size: .78rem; padding: .25rem .6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.chip b { color: var(--fg); font-weight: 600; }
+
+/* loop */
+.loop { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; position: relative; }
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .9rem .8rem; display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.stage .n { font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+.stage h3 { font-size: .98rem; }
+.stage p { font-size: .86rem; color: var(--muted); }
+.tag { align-self: flex-start; font-family: var(--mono); font-size: .68rem; padding: .12rem .45rem; border-radius: 4px; font-weight: 600; }
+.tag.hook { background: var(--accent-soft); color: var(--accent); }
+.tag.rule { background: var(--ok-soft); color: var(--ok); }
+.tag.nudge { background: var(--nudge-soft); color: var(--nudge); }
+.loop-note { font-size: .86rem; color: var(--muted); }
+@media (max-width: 820px) { .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .loop { grid-template-columns: 1fr; } }
+
+/* two column */
+.split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+
+/* file mock */
+.file { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.file .bar { font-family: var(--mono); font-size: .74rem; color: var(--muted); padding: .5rem .9rem; border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
+.file pre { margin: 0; padding: 1rem .9rem; font-family: var(--mono); font-size: .86rem; line-height: 1.7; overflow-x: auto; }
+.k { color: var(--accent); font-weight: 600; }
+.done-c { color: var(--ok); }
+.dim { color: var(--muted); }
+.notes { display: flex; flex-direction: column; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.notes li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .6rem; font-size: .92rem; }
+.notes li span:first-child { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+
+/* status line */
+.statusline { font-family: var(--mono); font-size: .82rem; background: #0f141b; color: #c9d3e0; border-radius: 8px; padding: .7rem .9rem; overflow-x: auto; white-space: nowrap; }
+.statusline .g { color: #8fb3ff; }
+.statusline .s { color: #f0a63a; }
+.statusline .d { color: #6b7686; }
+
+/* timeline */
+.timeline { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; }
+.timeline svg { display: block; min-width: 620px; width: 100%; height: auto; }
+.tl-axis { stroke: var(--line); stroke-width: 2; }
+.tl-work { fill: var(--accent-soft); }
+.tl-break { fill: var(--bg); stroke: var(--line); stroke-dasharray: 4 3; }
+.tl-mark { stroke: var(--nudge); stroke-width: 2; }
+.tl-dot { fill: var(--nudge); }
+.tl-text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.tl-label { fill: var(--fg); font-family: var(--body); font-size: 12px; font-weight: 600; }
+.tl-nudge { fill: var(--nudge); font-family: var(--body); font-size: 11.5px; font-weight: 600; }
+
+/* chat mock */
+.chat { display: flex; flex-direction: column; gap: .6rem; }
+.msg { max-width: 92%; padding: .65rem .85rem; border-radius: 10px; font-size: .92rem; }
+.msg.user { align-self: flex-end; background: var(--accent-soft); }
+.msg.claude { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); }
+.msg .who { display: block; font-family: var(--mono); font-size: .7rem; color: var(--muted); margin-bottom: .2rem; }
+
+/* reply shape */
+.shape { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.shape div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .9rem; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.shape b { font-family: var(--display); }
+.shape span { font-size: .88rem; color: var(--muted); }
+@media (max-width: 600px) { .shape { grid-template-columns: 1fr; } }
+
+/* triggers */
+.triggers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 700px) { .triggers { grid-template-columns: 1fr; } }
+.trigger { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem; display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.say { font-family: var(--mono); font-size: .82rem; color: var(--accent); }
+.trigger ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .35rem; font-size: .92rem; }
+
+/* table */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: .9rem; }
+th, td { text-align: left; padding: .65rem .85rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+.callout { border-left: 3px solid var(--nudge); background: var(--nudge-soft); padding: .9rem 1rem; border-radius: 0 8px 8px 0; font-size: .93rem; }
+.callout p { max-width: none; }
+footer { font-size: .82rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .stage { transition: transform .15s ease; }
+  .stage:hover { transform: translateY(-2px); }
+}
+</style>
+</head>
+<body>
+<style>
+.gains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.gain { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.gain b { font-family: var(--display); font-size: 1.02rem; }
+.gain span { font-size: .9rem; color: var(--muted); }
+@media (max-width: 640px) { .gains { grid-template-columns: 1fr; } }
+.install pre { margin: 0; padding: .9rem; font-family: var(--mono); font-size: .84rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">Claude Code plugin, focus@focus-marketplace</span>
+    <h1>One goal on screen, one next step</h1>
+    <p class="lede">Focus is a plugin that gives Claude a working memory for what you are doing in each directory. It keeps your goal in front of every session, catches tangents before they grow, nudges you to take a break and leaves a clean restart point when you stop.</p>
+    <div class="chips">
+      <span class="chip"><b>2</b> hooks: session start, end of turn</span>
+      <span class="chip"><b>3</b> skills: /save-game, /stuck, /parking-review</span>
+      <span class="chip"><b>1</b> focus file per directory</span>
+      <span class="chip"><b>1</b> shared parking lot</span>
+    </div>
+  </header>
+
+  <section>
+    <span class="eyebrow">For you</span>
+    <h2>What it does for you</h2>
+    <div class="gains">
+      <div class="gain"><b>No more "where was I"</b><span>Every new, cleared or compacted session opens with your goal and the next step, and asks whether that is still the plan.</span></div>
+      <div class="gain"><b>Tangents parked, not lost</b><span>A "while we're at it" gets one line and an offer to park it. The idea is saved with enough context to pick it up later, and you stay on the goal.</span></div>
+      <div class="gain"><b>A break before the crash</b><span>After 50 and 90 minutes of continuous work, then every 30, a short message tells you to stand up and check the focus file.</span></div>
+      <div class="gain"><b>Replies you can act on</b><span>The result first, then what needs you, then exactly one next step with the recommended choice, so "yes" is enough.</span></div>
+      <div class="gain"><b>Starting made small</b><span>Type /stuck and the task shrinks to a first step of about five minutes, already set up for you.</span></div>
+      <div class="gain"><b>Stopping without losing state</b><span>Type /save-game and the focus file, open tangents and the first thing to do next time are written down before you go.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Session lifecycle</span>
+    <h2>A day with the plugin</h2>
+    <div class="loop">
+      <div class="stage"><span class="n">start</span><span class="tag hook">session start hook</span><h3>Re-entry</h3><p>Loads the focus file and opens with the goal and the next step, then asks if that is still the plan.</p></div>
+      <div class="stage"><span class="n">first task</span><span class="tag rule">rule</span><h3>Goal set</h3><p>No focus file yet, or the old goal is done: Claude writes one with the goal as you state it.</p></div>
+      <div class="stage"><span class="n">new request</span><span class="tag rule">rule</span><h3>Drift check</h3><p>A request off the goal gets one line and an offer to park it, never silent follow-through.</p></div>
+      <div class="stage"><span class="n">milestone</span><span class="tag rule">rule</span><h3>Focus update</h3><p>After a commit, plan step or decision: done and next are rewritten, at most three subtasks.</p></div>
+      <div class="stage"><span class="n">50 min</span><span class="tag nudge">end of turn hook</span><h3>Time nudge</h3><p>Stand up, drink something, check the focus file. Again at 90, then every 30.</p></div>
+      <div class="stage"><span class="n">stop</span><span class="tag rule">/save-game</span><h3>Save game</h3><p>Focus file, parked tangents, a list of uncommitted files and one line for next time.</p></div>
+    </div>
+    <p class="loop-note">The last stage feeds the first: whatever /save-game writes is what re-entry reads in your next session.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">The memory</span>
+    <h2>Focus file</h2>
+    <div class="split">
+      <div class="file">
+        <div class="bar">~/.claude/focus/-Users-you-Projects-shop-api.md</div>
+<pre><span class="k">goal:</span> Ship the address change endpoint
+<span class="k">done:</span> <span class="done-c">migration + repository test green</span>
+<span class="k">next:</span>
+- [ ] handler for address change, before lunch
+- [ ] functional test for the endpoint, today
+- [ ] open draft MR, today
+<span class="k">updated:</span> <span class="dim">2026-11-27 11:40</span></pre>
+      </div>
+      <ul class="notes">
+        <li><span>path</span><span>One file per working directory, the path with slashes turned into dashes. Two repos, two goals, no mixing.</span></li>
+        <li><span>goal</span><span>What done looks like, in one short line.</span></li>
+        <li><span>next</span><span>At most three subtasks, each small enough for one sitting and with a target like "today".</span></li>
+        <li><span>writes</span><span>Always overwritten, never appended. The file stays short enough to read in five seconds.</span></li>
+      </ul>
+    </div>
+    <p class="dim" style="font-size:.85rem">Example content, made up to show the format.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">End of turn hook, time-nudge.sh</span>
+    <h2>Time nudge</h2>
+    <p>Each time Claude finishes a turn, the hook updates the work streak of that session. A gap of 30 minutes or more between turns counts as a break and resets the streak. The nudge is an on-screen message only.</p>
+    <div class="timeline">
+      <svg viewBox="0 0 760 170" role="img" aria-label="Timeline from 0 to 240 minutes: nudges at 50, 90 and 120 minutes, a 35 minute break from 135 to 170 resets the streak, a new nudge at 220 minutes">
+        <!-- scale: 0..240 min mapped to x 30..730, 2.9167 px per minute -->
+        <rect class="tl-work" x="30" y="60" width="393.75" height="34" rx="4"/>
+        <rect class="tl-break" x="423.75" y="60" width="102.08" height="34" rx="4"/>
+        <rect class="tl-work" x="525.83" y="60" width="204.17" height="34" rx="4"/>
+        <text class="tl-label" x="36" y="81">work streak</text>
+        <text class="tl-label" x="440" y="81">break 35m</text>
+        <text class="tl-label" x="532" y="81">new streak</text>
+        <line class="tl-axis" x1="30" y1="112" x2="730" y2="112"/>
+        <g class="tl-text">
+          <text x="30" y="130" text-anchor="middle">0</text>
+          <text x="175.83" y="130" text-anchor="middle">50</text>
+          <text x="292.5" y="130" text-anchor="middle">90</text>
+          <text x="380" y="130" text-anchor="middle">120</text>
+          <text x="525.83" y="130" text-anchor="middle">170</text>
+          <text x="671.67" y="130" text-anchor="middle">220</text>
+          <text x="730" y="130" text-anchor="middle">240 min</text>
+        </g>
+        <line class="tl-mark" x1="175.83" y1="40" x2="175.83" y2="112"/><circle class="tl-dot" cx="175.83" cy="36" r="4"/>
+        <line class="tl-mark" x1="292.5" y1="40" x2="292.5" y2="112"/><circle class="tl-dot" cx="292.5" cy="36" r="4"/>
+        <line class="tl-mark" x1="380" y1="40" x2="380" y2="112"/><circle class="tl-dot" cx="380" cy="36" r="4"/>
+        <line class="tl-mark" x1="671.67" y1="40" x2="671.67" y2="112"/><circle class="tl-dot" cx="671.67" cy="36" r="4"/>
+        <text class="tl-nudge" x="175.83" y="24" text-anchor="middle">50m</text>
+        <text class="tl-nudge" x="292.5" y="24" text-anchor="middle">90m</text>
+        <text class="tl-nudge" x="380" y="24" text-anchor="middle">120m</text>
+        <text class="tl-nudge" x="671.67" y="24" text-anchor="middle">50m</text>
+        <text class="tl-text" x="30" y="158">Nudge text: "You have been at this for N minutes. Good moment to stand up, drink something, and check the focus file."</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Rule, drift and the parking lot</span>
+    <h2>Tangents get parked, not followed</h2>
+    <div class="split">
+      <div class="chat">
+        <div class="msg user"><span class="who">you</span>while we're at it, can you also clean up the old address DTO?</div>
+        <div class="msg claude"><span class="who">claude</span>That is off the goal (ship the address change endpoint). Shall I park it, yes or no?</div>
+        <div class="msg user"><span class="who">you</span>yes</div>
+        <div class="msg claude"><span class="who">claude</span>Parked. Next: the handler for the address change.</div>
+      </div>
+      <div class="file">
+        <div class="bar">~/.claude/focus/parking-lot.md</div>
+<pre>- [ ] 2026-11-27 shop-api: remove old
+      AddressDto, only used by the legacy
+      export, check callers first
+- [ ] 2026-11-25 shop-web: focus ring
+      on the checkout stepper is invisible</pre>
+      </div>
+    </div>
+    <p>Each line carries enough context to pick it up cold. "Do it now" overrides the park, and the goal gets updated if it really changed. From Friday the session start offers /parking-review: every open item is kept, scheduled into a focus file or a ticket, or marked done.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Rule, predictable replies</span>
+    <h2>Every reply has the same shape</h2>
+    <div class="shape">
+      <div><b>1. Result</b><span>What happened, first.</span></div>
+      <div><b>2. Needs you</b><span>Anything waiting on you, if there is something.</span></div>
+      <div><b>3. One next step</b><span>Exactly one, with the recommended choice spelled out so "yes" is enough.</span></div>
+    </div>
+    <p>One question per turn, no menus when one option is clearly better, and a direction change is announced in one sentence before it happens.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Skills</span>
+    <h2>Getting started and stopping</h2>
+    <div class="triggers">
+      <div class="trigger">
+        <span class="say">/stuck, or "I'm stuck", "get me started"</span>
+        <h3>Five minute first step</h3>
+        <ol>
+          <li>Shrink the task to a first step of about five minutes that needs no decisions.</li>
+          <li>Set it up: open the file, run the failing test, check out the branch.</li>
+          <li>Stop there. A bigger plan only on request.</li>
+        </ol>
+      </div>
+      <div class="trigger">
+        <span class="say">/save-game, or "I need to stop", "wrapping up"</span>
+        <h3>Save game</h3>
+        <ol>
+          <li>Update the focus file: done, and where to start next time.</li>
+          <li>Park open tangents from this session.</li>
+          <li>Name uncommitted files. Committing stays your call.</li>
+          <li>End with one line: the first thing to do next time.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Inventory</span>
+    <h2>Parts and where they live</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>File</th><th>Kind</th><th>Runs on</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">hooks/session-start.sh</td><td>hook</td><td>session start</td><td>Loads the rules, the focus file and the open parking lot count; flags the weekly review from Friday</td></tr>
+          <tr><td class="mono">hooks/time-nudge.sh</td><td>hook</td><td>end of each turn</td><td>Tracks the streak per session, shows the nudge</td></tr>
+          <tr><td class="mono">rules.md</td><td>rules</td><td>loaded at session start</td><td>Focus file, drift and parking, reply shape, one next step</td></tr>
+          <tr><td class="mono">skills/save-game</td><td>skill</td><td>/save-game</td><td>Writes the restart point before you stop</td></tr>
+          <tr><td class="mono">skills/stuck</td><td>skill</td><td>/stuck</td><td>Five minute first step, set up</td></tr>
+          <tr><td class="mono">skills/parking-review</td><td>skill</td><td>/parking-review</td><td>Weekly pass over parked items</td></tr>
+          <tr><td class="mono">~/.claude/focus/</td><td>data</td><td>outside the plugin</td><td>Focus files, parking lot and streak state; survives plugin updates</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="install">
+    <span class="eyebrow">Install</span>
+    <h2>Getting it running</h2>
+    <p>Needs macOS or Linux, bash and jq. In Claude Code:</p>
+<pre>/plugin marketplace add ElwynVdb/claude-code-focus
+/plugin install focus@focus-marketplace</pre>
+    <p>Start a new session. Set <code>FOCUS_PARKING_LOT</code> in the <code>env</code> block of <code>~/.claude/settings.json</code> to keep the parking lot somewhere else, for example in a notes vault. The README on GitHub covers updating and uninstalling.</p>
+  </section>
+
+  <footer>Focus plugin for Claude Code, MIT licensed, <a href="https://github.com/ElwynVdb/claude-code-focus">github.com/ElwynVdb/claude-code-focus</a>. Example focus file and parking lot content is illustrative.</footer>
+</div>
+</body>
+</html>

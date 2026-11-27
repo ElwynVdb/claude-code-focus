@@ -1,0 +1,19 @@
+{
+  "name": "focus",
+  "description": "Keeps the goal visible, parks tangents, nudges breaks and leaves every session with a restart point",
+  "version": "1.0.0",
+  "author": {
+    "name": "Elwyn Van der Borght",
+    "url": "https://github.com/ElwynVdb"
+  },
+  "homepage": "https://github.com/ElwynVdb/claude-code-focus",
+  "repository": "https://github.com/ElwynVdb/claude-code-focus",
+  "license": "MIT",
+  "keywords": [
+    "focus",
+    "adhd",
+    "audhd",
+    "productivity",
+    "neurodivergent"
+  ]
+}
